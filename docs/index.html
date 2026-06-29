@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="免费在线YAML转JSON、JSON转YAML工具。支持YAML和JSON格式互相转换，DevOps配置、API开发必备工具。纯浏览器本地处理。">
+<meta name="keywords" content="YAML转JSON,JSON转YAML,YAML转换器,YAML to JSON,JSON to YAML,YAML格式化">
+<meta property="og:title" content="YAML↔JSON在线转换器 - YAML to JSON | ToolBox Pro">
+<meta property="og:description" content="YAML和JSON格式互相转换，支持实时双向转换，DevOps配置必备。">
+<meta property="og:url" content="https://dingpeng29.github.io/yaml-converter/">
+<title>YAML↔JSON在线转换器 - YAML to JSON 格式互转 | ToolBox Pro</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"YAML↔JSON转换器","url":"https://dingpeng29.github.io/yaml-converter/","description":"在线YAML和JSON格式互相转换","applicationCategory":"Utility","operatingSystem":"All","inLanguage":"zh-CN"}
+</script>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--text:#1e293b;--text2:#64748b;--border:#e2e8f0;--primary:#3b82f6;--primary-h:#2563eb;--green:#10b981;--red:#ef4444;--shadow:0 1px 3px rgba(0,0,0,0.06);--radius:12px;--radius-sm:8px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.header .logo{font-size:20px;font-weight:700;text-decoration:none;color:var(--text);}
+.header .back{color:var(--text2);text-decoration:none;font-size:14px;}.header .back:hover{color:var(--primary);}
+.container{max-width:950px;margin:0 auto;padding:24px 20px;}
+.hero{text-align:center;padding:32px 20px 24px;}
+.hero h1{font-size:28px;font-weight:800;color:var(--text);}
+.hero p{color:var(--text2);font-size:14px;margin-top:8px;}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.editor-grid{grid-template-columns:1fr;}}
+.pane-label{font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+textarea{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'SF Mono','Consolas',monospace;resize:vertical;background:var(--card);min-height:350px;}
+textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,0.1);}
+.btn{padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--primary);color:#fff;}.btn-primary:hover{background:var(--primary-h);}
+.btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#059669;}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border);}.btn-secondary:hover{background:var(--border);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center;}
+.error{color:var(--red);font-size:12px;margin-top:4px;}
+.footer{text-align:center;padding:32px 20px;color:var(--text2);font-size:12px;border-top:1px solid var(--border);margin-top:32px;}.footer a{color:var(--primary);text-decoration:none;}
+.powered{text-align:center;font-size:13px;color:var(--text2);margin-top:24px;}.powered a{color:var(--primary);text-decoration:none;font-weight:600;}
+.toast{position:fixed;top:20px;right:20px;padding:10px 18px;border-radius:var(--radius-sm);color:#fff;font-size:13px;z-index:9999;animation:slideIn .3s;background:var(--green);}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+</style>
+</head>
+<body>
+<header class="header"><a href="/yaml-converter/" class="logo">🔄 YAML ↔ JSON</a><a href="/toolbox-pro/" class="back">← ToolBox Pro</a></header>
+<div class="container">
+<div class="hero"><h1>YAML ↔ JSON 在线转换器</h1><p>YAML和JSON格式互转。支持Docker Compose、K8s配置、CI/CD配置等场景。纯浏览器本地处理，数据安全。</p></div>
+
+<div class="card">
+<div class="editor-grid">
+<div>
+<div class="pane-label">📝 YAML</div>
+<textarea id="yamlIn" placeholder="输入YAML...&#10;name: myapp&#10;version: '1.0'&#10;services:&#10;  web:&#10;    image: nginx&#10;    ports:&#10;      - '80:80'" oninput="yamlToJson()"></textarea>
+<div class="error" id="yamlErr"></div>
+</div>
+<div>
+<div class="pane-label">📋 JSON <button class="btn btn-secondary" style="padding:2px 8px;font-size:11px;" onclick="copyJson()">复制</button></div>
+<textarea id="jsonOut" placeholder="JSON结果..." readonly></textarea>
+</div>
+</div>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="yamlToJson()">YAML → JSON ↓</button>
+<button class="btn btn-primary" style="background:var(--green);" onclick="jsonToYaml()">JSON → YAML ↑</button>
+<button class="btn btn-secondary" onclick="swap()">⇄ 交换</button>
+<button class="btn btn-secondary" onclick="document.getElementById('yamlIn').value='';document.getElementById('jsonOut').value='';">清空</button>
+</div>
+</div>
+<div class="powered">由 <a href="/toolbox-pro/">ToolBox Pro</a> 提供支持</div>
+</div>
+<footer class="footer"><p>YAML ↔ JSON Converter — 所有处理在浏览器本地完成 · <a href="https://github.com/dingpeng29/yaml-converter" target="_blank">GitHub</a></p></footer>
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<script>
+function yamlToJson(){
+var y=document.getElementById('yamlIn').value.trim();
+var err=document.getElementById('yamlErr');
+err.textContent='';
+if(!y){document.getElementById('jsonOut').value='';return;}
+try{
+var obj=jsyaml.load(y);
+document.getElementById('jsonOut').value=JSON.stringify(obj,null,2);
+}catch(e){err.textContent='YAML解析错误: '+e.message;}
+}
+
+function jsonToYaml(){
+var j=document.getElementById('jsonOut').value.trim()||document.getElementById('yamlIn').value.trim();
+var err=document.getElementById('yamlErr');
+err.textContent='';
+if(!j)return;
+try{
+var obj=JSON.parse(j);
+document.getElementById('yamlIn').value=jsyaml.dump(obj,{indent:2,lineWidth:-1,noCompatMode:true});
+document.getElementById('jsonOut').value=JSON.stringify(obj,null,2);
+}catch(e){err.textContent='JSON解析错误: '+e.message;}
+}
+
+function swap(){
+var y=document.getElementById('yamlIn').value;
+document.getElementById('yamlIn').value=document.getElementById('jsonOut').value;
+document.getElementById('jsonOut').value=y;
+}
+
+function copyJson(){
+var t=document.getElementById('jsonOut').value;
+if(!t.trim())return;
+navigator.clipboard.writeText(t).then(function(){toast('JSON已复制');});
+}
+
+function toast(m){
+var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);
+}
+
+document.getElementById('yamlIn').value='name: myapp\nversion: "1.0"\nservices:\n  web:\n    image: nginx\n    ports:\n      - "80:80"\n  db:\n    image: postgres:15\n    environment:\n      POSTGRES_DB: myapp\n      POSTGRES_PASSWORD: secret';
+yamlToJson();
+</script>
+</body>
+</html>
